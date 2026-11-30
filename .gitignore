@@ -1,0 +1,14 @@
+# Credenciales y secretos locales
+/config/config.php
+.env
+.env.*
+
+# Logs y runtime
+/storage/logs/*
+!/storage/logs/.gitkeep
+
+# Dependencias / caches comunes
+/vendor/
+/node_modules/
+.DS_Store
+Thumbs.db
