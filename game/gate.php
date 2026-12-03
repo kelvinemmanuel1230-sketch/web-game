@@ -2,6 +2,9 @@
 
 declare(strict_types=1);
 
+const GAME_DIR = 'Scarf Rise v0.0.3';
+const GAME_EXECUTABLE = 'index';
+
 require_once dirname(__DIR__) . '/includes/auth.php';
 
 secure_session_start();
@@ -80,7 +83,7 @@ if (!in_array($ext, $allowedExt, true)) {
     exit('Forbidden');
 }
 
-$allowedDir = realpath(dirname(__DIR__) . '/storage/game/Scarf Rise v0.0.1');
+$allowedDir = realpath(dirname(__DIR__) . '/storage/game/' . GAME_DIR);
 if ($allowedDir === false) {
     http_response_code(500);
     exit('Game not found');
@@ -130,30 +133,32 @@ if ($ext === 'html') {
         exit('Error');
     }
     $tokenQs = 'token=' . rawurlencode($token);
+    $exe = GAME_EXECUTABLE;
     // Rewrite asset references to go through the gate.
     $replacements = [
-        'href="corruption.icon.png"' => 'href="gate.php?f=corruption.icon.png&' . $tokenQs . '"',
-        'href="corruption.apple-touch-icon.png"' => 'href="gate.php?f=corruption.apple-touch-icon.png&' . $tokenQs . '"',
-        'src="corruption.png"' => 'src="gate.php?f=corruption.png&' . $tokenQs . '"',
-        'src="corruption.js"' => 'src="gate.php?f=corruption.js&' . $tokenQs . '"',
-        '"executable":"corruption"' => '"executable":"gate.php?f=corruption&' . $tokenQs . '"',
+        'href="' . $exe . '.icon.png"' => 'href="gate.php?f=' . $exe . '.icon.png&' . $tokenQs . '"',
+        'href="' . $exe . '.apple-touch-icon.png"' => 'href="gate.php?f=' . $exe . '.apple-touch-icon.png&' . $tokenQs . '"',
+        'src="' . $exe . '.png"' => 'src="gate.php?f=' . $exe . '.png&' . $tokenQs . '"',
+        'src="' . $exe . '.js"' => 'src="gate.php?f=' . $exe . '.js&' . $tokenQs . '"',
+        '"executable":"' . $exe . '"' => '"executable":"gate.php?f=' . $exe . '&' . $tokenQs . '"',
     ];
     $html = str_replace(array_keys($replacements), array_values($replacements), $html);
-    // Also rewrite any remaining direct corruption.* references in JS/CSS context.
-    $html = preg_replace_callback('/(["\'])(corruption\.(?:pck|wasm|js|png|icon\.png|apple-touch-icon\.png|audio\.worklet\.js|audio\.position\.worklet\.js))\1/', function ($m) use ($tokenQs) {
-        return $m[1] . 'gate.php?f=' . rawurlencode($m[2]) . '&' . $tokenQs . $m[1];
+    // Also rewrite any remaining executable asset references in href/src attributes.
+    // Do not touch JSON keys (e.g. GODOT_CONFIG.fileSizes), only real asset URLs.
+    $assetPattern = '/\b(href|src)=(["\'])' . preg_quote($exe, '/') . '\.(?:pck|wasm|js|png|icon\.png|apple-touch-icon\.png|audio\.worklet\.js|audio\.position\.worklet\.js)\2/i';
+    $html = preg_replace_callback($assetPattern, function ($m) use ($tokenQs) {
+        $file = substr($m[0], strlen($m[1]) + 2, -1);
+        return $m[1] . '=' . $m[2] . 'gate.php?f=' . rawurlencode($file) . '&' . $tokenQs . $m[2];
     }, $html);
-    // Make executable path work: Godot uses executable as base to load .wasm/.pck. 
-    // Better approach: replace executable with "corruption" but intercept fetch via service worker is complex.
-    // Simpler: set executable to a path that gate can understand by passing base name; 
-    // we'll also handle "corruption" as f=corruption.wasm/pck requests via prefix match below? No.
-    // Instead, patch the config executable back to "corruption" and patch Engine load paths.
-    $html = str_replace('"executable":"gate.php?f=corruption&' . $tokenQs . '"', '"executable":"corruption"', $html);
-    // Inject a small fetch/XHR rewrite shim before corruption.js loads, so .wasm/.pck requests go through gate.
+    // Godot uses "executable" as the base name to load .wasm/.pck. Keep it as the plain
+    // basename and let the fetch/XHR shim below route those requests through the gate.
+    $html = str_replace('"executable":"gate.php?f=' . $exe . '&' . $tokenQs . '"', '"executable":"' . $exe . '"', $html);
+    // Inject a small fetch/XHR rewrite shim before the executable script loads, so .wasm/.pck requests go through gate.
     $shim = <<<'SHIM'
 <script>
 (function(){
   var token = TOKEN_PLACEHOLDER;
+  var exe = EXE_PLACEHOLDER;
   var gate = "gate.php";
   function rewrite(url){
     try {
@@ -161,7 +166,7 @@ if ($ext === 'html') {
       if (u.origin !== location.origin) return url;
       var p = u.pathname.split('/').pop();
       if (!p) return url;
-      if (/^corruption(\.|$)/.test(p) || /\.(pck|wasm|js|png|worklet\.js)$/.test(p)) {
+      if (p === exe || p.indexOf(exe + '.') === 0 || /\.(pck|wasm|js|png|worklet\.js)$/.test(p)) {
         if (u.pathname.indexOf('gate.php') !== -1) return url;
         u.pathname = location.pathname.replace(/[^\/]*$/, '') + gate;
         u.searchParams.set('f', p);
@@ -189,8 +194,13 @@ if ($ext === 'html') {
 })();
 </script>
 SHIM;
-    $shim = str_replace('TOKEN_PLACEHOLDER', json_encode($token), $shim);
-    $html = str_replace('<script src="gate.php?f=corruption.js&' . $tokenQs . '"></script>', $shim . "\n\t\t<script src=\"gate.php?f=corruption.js&" . $tokenQs . "\"></script>", $html);
+    $shim = str_replace(
+        ['TOKEN_PLACEHOLDER', 'EXE_PLACEHOLDER'],
+        [json_encode($token), json_encode($exe)],
+        $shim
+    );
+    $scriptTag = '<script src="gate.php?f=' . $exe . '.js&' . $tokenQs . '"></script>';
+    $html = str_replace($scriptTag, $shim . "\n\t\t" . $scriptTag, $html);
 
     header('Content-Type: ' . $mime);
     header('Content-Length: ' . (string) strlen($html));

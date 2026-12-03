@@ -78,6 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   </nav>
   <?php require __DIR__ . '/includes/user_bar.php'; ?>
 </header>
+<?php require __DIR__ . '/includes/chat_widget.php'; ?>
 
 <main id="contenido" tabindex="-1" class="page-shell contact-page">
   <section class="contact-hero" aria-labelledby="contacto-title">
@@ -162,7 +163,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
               <small class="field__error" id="error-body"><?= e($fieldErrors['body']) ?></small>
             <?php endif; ?>
           </div>
-
           <button class="btn btn--primary btn--lg auth-submit" type="submit">Enviar mensaje</button>
         </form>
       <?php endif; ?>

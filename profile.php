@@ -67,19 +67,26 @@ $avatar = $user['avatar_path'] ? 'avatar.php?id=' . (int)$user['id'] : 'media/im
   </nav>
   <?php require __DIR__ . '/includes/user_bar.php'; ?>
 </header>
+<?php require __DIR__ . '/includes/chat_widget.php'; ?>
 <main id="contenido" tabindex="-1" class="page-shell">
   <section class="panel panel--narrow">
     <p class="eyebrow">Perfil</p>
     <h1>Tu perfil</h1>
-    <?php if ($ok): ?><div class="notice" role="status"><?= e($ok) ?></div><?php endif; ?>
-    <?php if ($errors): ?><div class="notice notice--error" role="alert"><ul><?php foreach($errors as $err): ?><li><?= e($err) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
+    <?php if ($ok): ?><div class="notice" role="status" tabindex="-1" data-autofocus><?= e($ok) ?></div><?php endif; ?>
+    <?php if ($errors): ?><div class="notice notice--error" role="alert" tabindex="-1" data-autofocus><ul><?php foreach($errors as $err): ?><li><?= e($err) ?></li><?php endforeach; ?></ul></div><?php endif; ?>
     <form method="post" action="profile.php" enctype="multipart/form-data" class="auth-form">
       <?= csrf_field() ?>
       <div class="profile-avatar-row">
         <img class="avatar" src="<?= e($avatar) ?>" alt="Avatar actual" width="72" height="72">
-        <label class="field field--grow"><span>Foto de perfil (JPG, PNG, WEBP, máx. 2MB)</span><input type="file" name="avatar" accept="image/jpeg,image/png,image/webp"></label>
+        <div class="field field--grow">
+          <label class="field__label" for="avatar">Foto de perfil (JPG, PNG, WEBP, máx. 2MB)</label>
+          <input type="file" id="avatar" name="avatar" accept="image/jpeg,image/png,image/webp">
+        </div>
       </div>
-      <label class="field"><span>Descripción</span><textarea name="bio" maxlength="500" placeholder="Cuéntale algo al resto..."><?= e((string)($user['bio'] ?? '')) ?></textarea></label>
+      <div class="field">
+        <label class="field__label" for="bio">Descripción</label>
+        <textarea id="bio" name="bio" maxlength="500" placeholder="Cuéntale algo al resto..."><?= e((string)($user['bio'] ?? '')) ?></textarea>
+      </div>
       <button class="btn btn--primary btn--lg auth-submit" type="submit">Guardar perfil</button>
     </form>
   </section>

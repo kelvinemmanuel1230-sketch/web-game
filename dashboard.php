@@ -43,6 +43,7 @@ $hasPlayed = $summary['last_game_at'] !== null;
   </nav>
   <?php require __DIR__ . '/includes/user_bar.php'; ?>
 </header>
+<?php require __DIR__ . '/includes/chat_widget.php'; ?>
 
 <main id="contenido" tabindex="-1" class="page-shell dash">
   <section class="panel dash-hero" aria-labelledby="dash-title">

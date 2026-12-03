@@ -2,7 +2,10 @@
 declare(strict_types=1);
 require_once __DIR__ . '/auth.php';
 require_once __DIR__ . '/csrf.php';
+require_once __DIR__ . '/social.php';
 $u = current_user();
+$unreadMessages = $u ? unread_message_count(db(), (int) $u['id']) : 0;
+$unreadMessagesLabel = $unreadMessages > 99 ? '99+' : (string) $unreadMessages;
 $authNext = isset($authNext) && is_string($authNext) ? sanitize_next($authNext) : '/play.php';
 $loginHref = 'login.php?next=' . urlencode($authNext);
 $registerHref = 'login.php?mode=register&next=' . urlencode($authNext);
@@ -21,6 +24,7 @@ $registerHref = 'login.php?mode=register&next=' . urlencode($authNext);
         <a href="dashboard.php">Mi inicio</a>
         <a href="play.php">Jugar</a>
         <a href="blog.php">Blog</a>
+        <a href="chat.php">Mensajes <span class="user-menu__badge" data-chat-menu-badge<?= $unreadMessages > 0 ? '' : ' hidden' ?>><?= e($unreadMessagesLabel) ?></span></a>
         <a href="profile.php">Perfil</a>
         <form action="logout.php" method="post" class="user-menu__logout"><?= csrf_field() ?><button type="submit">Cerrar sesión</button></form>
       </div>

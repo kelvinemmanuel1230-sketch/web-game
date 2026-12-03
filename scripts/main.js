@@ -162,15 +162,65 @@ a11yPanel?.querySelector('[data-a11y-reset]')?.addEventListener('click', () => {
 
 applyA11y();
 
+const heroVideo = document.querySelector('[data-hero-video]');
 const mediaFrame = document.querySelector('[data-media-frame]');
+const mediaVideo = document.querySelector('[data-media-video]');
 const mediaToggle = document.querySelector('[data-media-toggle]');
+const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+const reduceMotion = () => motionQuery.matches || body.classList.contains('a11y-reduce-motion');
+let mediaPausedByUser = false;
+
+function playVideo(video) {
+    if (!(video instanceof HTMLVideoElement) || reduceMotion()) return;
+    video.muted = true;
+    const started = video.play();
+    if (started && typeof started.catch === 'function') started.catch(() => {});
+}
+
+function pauseVideo(video) {
+    if (video instanceof HTMLVideoElement) video.pause();
+}
+
+function setMediaPaused(paused) {
+    mediaPausedByUser = paused;
+    mediaFrame?.classList.toggle('is-paused', paused);
+    mediaToggle?.setAttribute('aria-pressed', String(paused));
+    if (mediaToggle) mediaToggle.textContent = paused ? 'Reanudar vista previa' : 'Pausar vista previa';
+    if (paused) pauseVideo(mediaVideo);
+    else playVideo(mediaVideo);
+}
+
+function syncVideosWithMotion() {
+    if (reduceMotion()) {
+        pauseVideo(heroVideo);
+        pauseVideo(mediaVideo);
+        return;
+    }
+    playVideo(heroVideo);
+    if (!mediaPausedByUser) playVideo(mediaVideo);
+}
 
 mediaToggle?.addEventListener('click', () => {
-    if (!mediaFrame) return;
-    const paused = mediaFrame.classList.toggle('is-paused');
-    mediaToggle.setAttribute('aria-pressed', String(paused));
-    mediaToggle.textContent = paused ? 'Reanudar vista previa' : 'Pausar vista previa';
+    setMediaPaused(mediaToggle.getAttribute('aria-pressed') !== 'true');
 });
+
+motionQuery.addEventListener('change', syncVideosWithMotion);
+new MutationObserver(syncVideosWithMotion).observe(body, {
+    attributes: true,
+    attributeFilter: ['class'],
+});
+
+document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+        pauseVideo(heroVideo);
+        pauseVideo(mediaVideo);
+    } else {
+        syncVideosWithMotion();
+    }
+});
+
+syncVideosWithMotion();
 
 const invalidField = document.querySelector('[aria-invalid="true"]');
 const autofocusTarget = invalidField || document.querySelector('[data-autofocus]');

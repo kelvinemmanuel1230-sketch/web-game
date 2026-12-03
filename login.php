@@ -139,6 +139,7 @@ $confirmDesc = array_values(array_filter([
         </nav>
         <?php require __DIR__ . '/includes/user_bar.php'; ?>
     </header>
+<?php require __DIR__ . '/includes/chat_widget.php'; ?>
 
     <main id="contenido" tabindex="-1" class="section auth-page">
         <div class="auth-shell">

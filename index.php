@@ -50,9 +50,13 @@ $authNext = $playNext;
         <?php require __DIR__ . '/includes/user_bar.php'; ?>
 
     </header>
+<?php require __DIR__ . '/includes/chat_widget.php'; ?>
 
     <main id="contenido" tabindex="-1">
         <section class="hero landing-hero" id="inicio">
+            <video class="hero__video" data-hero-video autoplay muted loop playsinline preload="metadata" poster="media/video/screencast-hero-poster.webp" aria-hidden="true" tabindex="-1">
+                <source src="media/video/Screencast_20261203_081630.webm" type="video/webm">
+            </video>
             <div class="hero__inner">
                 <div class="hero__copy">
                     <p class="eyebrow">GAME-SA presenta · Prototipo de metroidvania 2D</p>
@@ -92,8 +96,10 @@ $authNext = $playNext;
                 <div class="hero__media">
                     <figure class="media-frame" data-media-frame>
                         <div class="media-frame__stage">
-                            <img class="media-frame__gif" src="media/test.gif" alt="Vista previa provisional del prototipo Scarf Rise" width="480" height="270" decoding="async">
-                            <img class="media-frame__still" src="media/test-still.webp" alt="Vista previa provisional del prototipo Scarf Rise" width="480" height="270" decoding="async">
+                            <video class="media-frame__video" data-media-video autoplay muted loop playsinline preload="metadata" width="480" height="270" poster="media/video/screencast-preview-poster.webp" aria-label="Vista previa del prototipo Scarf Rise">
+                                <source src="media/video/Screencast_20261203_081725.webm" type="video/webm">
+                            </video>
+                            <img class="media-frame__still" src="media/video/screencast-preview-poster.webp" alt="Vista previa del prototipo Scarf Rise" width="480" height="270" decoding="async">
                         </div>
                         <figcaption>Vista previa del prototipo</figcaption>
                         <span class="media-frame__tag" aria-hidden="true">v0.0.1</span>

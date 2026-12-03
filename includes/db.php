@@ -27,3 +27,30 @@ function db(): PDO
 
     return $pdo;
 }
+
+/**
+ * Comprueba una tabla una sola vez por petición. Permite que el sitio siga
+ * funcionando si una migración nueva todavía no se aplicó.
+ */
+function db_table_exists(PDO $db, string $table): bool
+{
+    static $cache = [];
+
+    if (array_key_exists($table, $cache)) {
+        return $cache[$table];
+    }
+
+    try {
+        $stmt = $db->prepare(
+            'SELECT 1 FROM information_schema.tables
+             WHERE table_schema = DATABASE() AND table_name = ?
+             LIMIT 1'
+        );
+        $stmt->execute([$table]);
+        $cache[$table] = (bool) $stmt->fetchColumn();
+    } catch (Throwable) {
+        $cache[$table] = false;
+    }
+
+    return $cache[$table];
+}

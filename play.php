@@ -58,6 +58,7 @@ $gameSrc = 'game/gate.php?f=index.html&token=' . urlencode($token);
         </nav>
         <?php require __DIR__ . '/includes/user_bar.php'; ?>
     </header>
+<?php require __DIR__ . '/includes/chat_widget.php'; ?>
 
     <main id="contenido" tabindex="-1" class="section game-shell-wrap">
         <div class="section__head game-head">

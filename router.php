@@ -49,7 +49,7 @@ foreach ($blockedPrefixes as $prefix) {
 }
 
 // Bloquear acceso directo al export del juego; solo gate.php puede servirlo.
-if (str_starts_with($path, '/game/Scarf Rise v0.0.1/')) {
+if (str_starts_with($path, '/game/Scarf Rise ')) {
     http_response_code(404);
     exit('Not Found');
 }
@@ -81,6 +81,7 @@ if ($path !== '/' && is_file($fullPath)) {
         $allowedPhp = [
             '/index.php', '/login.php', '/logout.php', '/play.php', '/game/gate.php',
             '/dashboard.php', '/blog.php', '/profile.php', '/contact.php', '/avatar.php',
+            '/post_image.php', '/chat.php', '/chat_api.php',
         ];
         if (in_array($path, $allowedPhp, true)) {
             require $fullPath;
@@ -106,6 +107,7 @@ if (is_file($entry) && pathinfo($entry, PATHINFO_EXTENSION) === 'php') {
     $allowedPhp = [
         '/index.php', '/login.php', '/logout.php', '/play.php', '/game/gate.php',
         '/dashboard.php', '/blog.php', '/profile.php', '/contact.php', '/avatar.php',
+        '/post_image.php', '/chat.php', '/chat_api.php',
     ];
     if (in_array($path, $allowedPhp, true)) {
         require $entry;
